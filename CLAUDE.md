@@ -34,7 +34,9 @@ python git_remote_tasks.py reset <remote-name>
 
 `./ctl` offers the same under the shared verbs for the ajans board
 (`ajans.toml` declares them; `./ctl --list` prints them): `test` (names pass
-through), `test fuzz`, `test live`, `check` (`./ctl --check`, then the stdlib
+through), `test fuzz`, `test live --config <config.yaml>` (ctl hands the
+path to the harness as `GRT_LIVE_CONFIG` and ignores one already in the
+environment), `check` (`./ctl --check`, then the stdlib
 suite), `setup` (the `.venv`), `deploy cli` and `uninstall`.
 
 Tests use **unittest + unittest.mock only** — this is an explicit override of

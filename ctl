@@ -17,12 +17,42 @@ op_test_fuzz() {
 	.venv/bin/python -m unittest -v test_yaml_parser_fuzz "$@"
 }
 
-# The harness skips every test when GRT_LIVE_CONFIG is unset and still exits 0,
-# which would read as a pass that tested nothing.
+# test live --config <config.yaml> [harness args…]
+#   Runs the live harness against the services in a todo-harvest-style
+#   config.yaml. The harness skips every test when it has no config, or one
+#   that does not exist, and still exits 0, which would read as a pass that
+#   tested nothing: so without --config, or with a path that is not a file,
+#   this stops first. The other words go to the harness as they are.
 op_test_live() {
-	[[ -n "${GRT_LIVE_CONFIG:-}" ]] ||
-		blocked "GRT_LIVE_CONFIG is not set: point it at a todo-harvest-style config.yaml"
-	python3 test_live_integration.py "$@"
+	local config="" args=()
+	while [[ $# -gt 0 ]]; do
+		case "$1" in
+		--config)
+			config="${2:-}"
+			shift
+			[[ $# -gt 0 ]] && shift
+			;;
+		--config=*)
+			config="${1#--config=}"
+			shift
+			;;
+		*)
+			args+=("$1")
+			shift
+			;;
+		esac
+	done
+	# GRT_LIVE_CONFIG is how the path reaches the harness, which reads no flag
+	# of its own. One left in the caller's environment must not send a run
+	# that publishes to services nobody named here.
+	unset GRT_LIVE_CONFIG
+	[[ -n "$config" ]] ||
+		blocked "no config: ./ctl test live --config <todo-harvest-style config.yaml>"
+	if [[ ! -f "$config" ]]; then
+		printf '✗ --config takes a file: %s is not one\n' "$config" >&2
+		exit 64
+	fi
+	GRT_LIVE_CONFIG="$config" python3 test_live_integration.py ${args[@]+"${args[@]}"}
 }
 
 op_check() {

@@ -11,7 +11,7 @@ summary = "The stdlib unittest suite (or the tests named: test_git_remote_tasks.
 summary = "Hypothesis fuzz suite for the YAML parser (needs ./ctl setup)"
 
 [operations."test live"]
-summary = "Live end-to-end tests: create and update marked tasks on real services (GRT_LIVE_CONFIG)"
+summary = "Live end-to-end tests: create and update marked tasks on real services: ./ctl test live --config <config.yaml>"
 needs = ["network"]
 effects = ["publishes"]
 
